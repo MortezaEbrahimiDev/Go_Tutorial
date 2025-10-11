@@ -1,0 +1,9 @@
+basePath: /
+host: localhost:8087
+info:
+  contact: {}
+  description: simple api with swagger and gin
+  title: go swagger demo api
+  version: "1.0"
+paths: {}
+swagger: "2.0"
