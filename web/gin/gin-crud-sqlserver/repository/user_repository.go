@@ -1,14 +1,41 @@
 package repository
 
 import (
+	"fmt"
 	"gin-crud-sqlserver/config"
 	"gin-crud-sqlserver/models"
 )
 
-func GetAllUsers() ([]models.User, error) {
+func GetAllUsers(firstName, lastName string, page, pageSize int) ([]models.User, int, error) {
 	var users []models.User
-	err := config.DB.Select(&users, "SELECT * FROM Users")
-	return users, err
+	var totalCount int
+
+	query := "Select * from Users where 1=1"
+
+	countQuery := "select count(1) from users where 1=1"
+
+	if firstName != "" {
+		query += fmt.Sprintf(" And firstName like %%%s%%", firstName)
+	}
+
+	if lastName != "" {
+		query += fmt.Sprintf(" And lastName like %%%s%%", lastName)
+	}
+
+	offset := (page - 1) * pageSize
+	query += fmt.Sprintf(" Order by id offset %d rows fetch next %d row only", offset, pageSize)
+
+	err := config.DB.Get(&totalCount, countQuery)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = config.DB.Select(&users, query)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return users, totalCount, nil
 }
 
 func GetUserByID(id int64) (models.User, error) {

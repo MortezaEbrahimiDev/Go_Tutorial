@@ -10,12 +10,26 @@ import (
 )
 
 func GetUsers(c *gin.Context) {
-	users, err := repository.GetAllUsers()
+
+	firstName := c.Query("firstName")
+	lastName := c.Query("lastName")
+	pageStr := c.Query("page")
+	pageSizeStr := c.Query("pageSize")
+
+	page, _ := strconv.Atoi(pageStr)
+	pageSize, _ := strconv.Atoi(pageSizeStr)
+
+	users, totalCount, err := repository.GetAllUsers(firstName, lastName, page, pageSize)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, users)
+	c.JSON(http.StatusOK, gin.H{
+		"page":       page,
+		"pageSize":   pageSize,
+		"totalCount": totalCount,
+		"data":       users,
+	})
 }
 
 func GetUser(c *gin.Context) {
